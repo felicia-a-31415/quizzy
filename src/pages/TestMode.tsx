@@ -32,7 +32,7 @@ export default function TestMode() {
   const [results, setResults] = useState<GradedItem[] | null>(null)
 
   if (set === undefined || cards === undefined) return null
-  if (!set) return <p className="text-slate-500">Set not found.</p>
+  if (!set) return <p className="text-slate-500 dark:text-slate-400">Set not found.</p>
 
   function start() {
     if (!cards) return
@@ -67,9 +67,9 @@ export default function TestMode() {
       </div>
 
       {cards.length === 0 ? (
-        <p className="text-slate-500">Add some cards first.</p>
+        <p className="text-slate-500 dark:text-slate-400">Add some cards first.</p>
       ) : questions === null ? (
-        <div className="max-w-md space-y-4 rounded-xl border border-slate-200 bg-white p-5">
+        <div className="max-w-md space-y-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
           <label className="block text-sm font-medium">
             Questions:{' '}
             <input
@@ -78,7 +78,7 @@ export default function TestMode() {
               max={cards.length}
               value={count}
               onChange={(e) => setCount(Math.max(1, Number(e.target.value) || 1))}
-              className="ml-2 w-20 rounded border border-slate-300 px-2 py-1"
+              className="ml-2 w-20 rounded border border-slate-300 dark:border-slate-700 px-2 py-1"
             />
             <span className="ml-2 text-xs text-slate-400">(max {cards.length})</span>
           </label>
@@ -110,14 +110,14 @@ export default function TestMode() {
           <p className="text-xl">
             Score: <strong>{score} / {results.length}</strong> ({Math.round((score / results.length) * 100)}%)
           </p>
-          <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+          <ul className="divide-y divide-slate-100 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
             {results.map((r, i) => (
               <li key={i} className="flex items-start gap-3 p-3 text-sm">
-                <span className={r.correct ? 'text-emerald-600' : 'text-red-600'}>{r.correct ? '✓' : '✗'}</span>
+                <span className={r.correct ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}>{r.correct ? '✓' : '✗'}</span>
                 <div>
                   <p className="font-medium">{r.label}</p>
                   {!r.correct && (
-                    <p className="text-slate-500">
+                    <p className="text-slate-500 dark:text-slate-400">
                       you said <em>{r.given || '(blank)'}</em> — correct: <strong>{r.expected}</strong>
                     </p>
                   )}
@@ -138,7 +138,7 @@ export default function TestMode() {
           className="space-y-4"
         >
           {questions.map((q, qi) => (
-            <div key={qi} className="rounded-xl border border-slate-200 bg-white p-4">
+            <div key={qi} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
               {q.kind === 'written' && (
                 <>
                   <p className="mb-2 font-medium">
@@ -149,7 +149,7 @@ export default function TestMode() {
                     onChange={(e) =>
                       setAnswers((a) => ({ ...a, written: { ...a.written, [q.cardId]: e.target.value } }))
                     }
-                    className="w-full rounded border border-slate-300 px-3 py-2 text-sm"
+                    className="w-full rounded border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm"
                     placeholder="Type your answer…"
                   />
                 </>
@@ -206,7 +206,7 @@ export default function TestMode() {
                           onChange={(e) =>
                             setAnswers((a) => ({ ...a, matching: { ...a.matching, [p.cardId]: e.target.value } }))
                           }
-                          className="flex-1 rounded border border-slate-300 px-2 py-1.5"
+                          className="flex-1 rounded border border-slate-300 dark:border-slate-700 px-2 py-1.5"
                         >
                           <option value="">— choose —</option>
                           {q.scrambledDefinitions.map((d) => (

@@ -92,6 +92,24 @@ Build log for the offline flashcard app (see PRD). Updated after each milestone.
 - The SW only exists in the production build — verify offline behavior against `vite preview`, never `vite dev`.
 - `sips -s format png icon.svg --out x.png -z N N` is a zero-dependency way to make PWA PNG icons on macOS.
 
+## R1 — Architecture/UI/feature refresh ✅ (2026-07-12)
+
+**Passed (17/17 Playwright checks + 33 unit tests):**
+- **Leitner fix:** a failed card is now due immediately (`dueAt = now`), not pushed out a day. Verified at the surface: after a 7-right/3-wrong test, 24 cards due (3 failed back in the queue instantly). Note: this deliberately diverges from the original PRD §5, which specified `wrong → +1 day`.
+- **Write-then-render:** Match and Learn now resolve their IndexedDB writes *before* switching to the done screen, eliminating the badge/state frame-lag the Playwright run exposed.
+- **`/create` route:** all creation inputs (title, single add, plain-text bulk area, JSON import) moved off Home into a dedicated view reached by the `+` button in the header's top-right. Cards accumulate in a client-side pending list before one-shot set creation.
+- **Bulk parser:** now accepts `Term : Definition` and `Term<TAB>Definition` per line; tab beats colon so definitions may contain colons; first colon splits otherwise.
+- **Serif typography:** `--font-sans` overridden with an Iowan Old Style/Palatino/Charter/Georgia stack — applies app-wide with no class churn.
+- **Dark mode:** class-based (`@custom-variant dark`), **default on first load** (overrides system preference), toggle in header persisted to localStorage, applied before first paint (no flash). Full `dark:` variant pass across every page.
+- **Google auth:** GIS One Tap layer (`src/lib/auth.ts`), profile persisted in IndexedDB (`profile` table, Dexie v2) so sign-in survives offline restarts. Script loads lazily only on user action; every failure path (offline, blocked, unconfigured) resolves to a readable message. Sign-in button hidden entirely when `VITE_GOOGLE_CLIENT_ID` is unset. Verified offline: zero uncaught errors, full CRUD, no dead auth UI.
+
+**Not verified:** the actual Google OAuth handshake — requires a real `VITE_GOOGLE_CLIENT_ID` (see `.env.example`) and an authorized origin; everything around it (persistence, offline behavior, error paths) is covered.
+
+**Rules worth remembering:**
+- Tailwind v4 class-based dark mode needs `@custom-variant dark (&:where(.dark, .dark *));` — the v3 `darkMode: 'class'` config doesn't exist.
+- Apply the theme class in `main.tsx` before `createRoot` to avoid a light-mode flash.
+- A mechanical perl pass appending `dark:` variants (with `(?<!:)` lookbehind to skip prefixed utilities) beats hand-editing seven files.
+
 ## Final status vs success criteria
 
 1. **Persistence across reload** ✅ (edits + offline-created cards survive hard reloads)

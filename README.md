@@ -6,8 +6,9 @@ the network unplugged after first load; all data lives on-device in IndexedDB.
 
 ## Features
 
-- **Sets & cards** — create/rename/delete sets; add/edit/delete/star cards; bulk paste
-  import (`term<TAB>definition`, one per line); JSON export/import that preserves study
+- **Sets & cards** — dedicated `/create` view (the `+` button, top right): title, one-at-a-time
+  adds, and a plain-text bulk area accepting `term : definition` or `term<TAB>definition` per
+  line; rename/delete sets; edit/delete/star cards; JSON export/import that preserves study
   progress.
 - **Flashcards** — flip animation, shuffle, front-side toggle, starred-only filter, full
   keyboard nav (←/→ navigate, space flips, S stars).
@@ -17,9 +18,14 @@ the network unplugged after first load; all data lives on-device in IndexedDB.
   with configurable length and types; distractors are real other-card answers.
 - **Match** — timed pairing grid with a persisted best time per set.
 - **Cross-session mastery** — Leitner scheduling (correct → box up, intervals 1/1/3/7/16/35
-  days; wrong → box down, due tomorrow). `/review` shows everything due, weakest first;
-  each set shows a mastery meter.
+  days; wrong → box down and due again immediately). `/review` shows everything due, weakest
+  first; each set shows a mastery meter.
 - **PWA** — installable, service-worker precached, zero network dependency after load.
+- **Dark mode by default** — high-contrast inverted palette, serif reading typography, and a
+  header toggle persisted locally (overrides system preference).
+- **Optional Google sign-in** — set `VITE_GOOGLE_CLIENT_ID` (see `.env.example`) to show a
+  sign-in button; the profile is stored in IndexedDB so it survives offline restarts, and the
+  app is fully functional signed-out or offline.
 
 ## Getting started
 

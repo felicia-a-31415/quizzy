@@ -12,11 +12,12 @@ export type LeitnerUpdate = Pick<Card, 'box' | 'dueAt' | 'lastResult' | 'seenCou
 /**
  * Apply one answer to a card's Leitner state.
  * Correct: box +1 (cap 5), due after the new box's interval.
- * Incorrect: box -1 (floor 0), due again in 1 day.
+ * Incorrect: box -1 (floor 0), due again immediately — a failed card goes
+ * straight back into the review queue rather than being pushed out a day.
  */
 export function applyAnswer(card: Card, correct: boolean, now = Date.now()): LeitnerUpdate {
   const box = correct ? Math.min(MAX_BOX, card.box + 1) : Math.max(0, card.box - 1)
-  const dueAt = now + (correct ? INTERVAL_DAYS[box] * DAY_MS : DAY_MS)
+  const dueAt = correct ? now + INTERVAL_DAYS[box] * DAY_MS : now
   return {
     box,
     dueAt,

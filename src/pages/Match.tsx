@@ -42,7 +42,7 @@ export default function Match() {
   }, [phase])
 
   if (set === undefined || cards === undefined) return null
-  if (!set) return <p className="text-slate-500">Set not found.</p>
+  if (!set) return <p className="text-slate-500 dark:text-slate-400">Set not found.</p>
 
   function start() {
     if (!cards) return
@@ -58,13 +58,14 @@ export default function Match() {
 
   async function finish() {
     const ms = Date.now() - startRef.current
-    setFinalMs(ms)
-    setPhase('done')
+    // resolve the IndexedDB write fully before rendering the done screen so
+    // the best-time badge is never a frame behind the phase change
     const prev = await db.matchScores.get(id)
-    if (!prev || ms < prev.bestMs) {
-      await db.matchScores.put({ setId: id, bestMs: ms })
-      setIsNewBest(true)
-    }
+    const isBest = !prev || ms < prev.bestMs
+    if (isBest) await db.matchScores.put({ setId: id, bestMs: ms })
+    setFinalMs(ms)
+    setIsNewBest(isBest)
+    setPhase('done')
   }
 
   function onTile(tile: Tile) {
@@ -103,10 +104,10 @@ export default function Match() {
       </div>
 
       {cards.length < 2 ? (
-        <p className="text-slate-500">Need at least 2 cards to play Match.</p>
+        <p className="text-slate-500 dark:text-slate-400">Need at least 2 cards to play Match.</p>
       ) : phase === 'idle' ? (
         <div className="space-y-3">
-          <p className="text-slate-600">
+          <p className="text-slate-600 dark:text-slate-400">
             Pair each term with its definition as fast as you can.
             {best && (
               <>
@@ -123,16 +124,16 @@ export default function Match() {
         <div className="space-y-3">
           <p className="text-xl">
             Finished in <strong>{fmt(finalMs)}</strong>
-            {isNewBest && <span className="ml-2 font-semibold text-emerald-600">🎉 New best!</span>}
+            {isNewBest && <span className="ml-2 font-semibold text-emerald-600 dark:text-emerald-400">🎉 New best!</span>}
           </p>
-          {best && !isNewBest && <p className="text-slate-500">Best: {fmt(best.bestMs)}</p>}
+          {best && !isNewBest && <p className="text-slate-500 dark:text-slate-400">Best: {fmt(best.bestMs)}</p>}
           <button onClick={start} className="rounded-lg bg-indigo-600 px-5 py-2.5 font-semibold text-white hover:bg-indigo-700">
             Play again
           </button>
         </div>
       ) : (
         <>
-          <div className="flex items-center gap-4 text-sm text-slate-600">
+          <div className="flex items-center gap-4 text-sm text-slate-600 dark:text-slate-400">
             <span className="font-medium tabular-nums">{fmt(elapsedMs)}</span>
             {best && <span>best {fmt(best.bestMs)}</span>}
             <span className="ml-auto">
@@ -153,10 +154,10 @@ export default function Match() {
                     isMatched
                       ? 'scale-95 border-transparent bg-transparent text-transparent'
                       : isWrong
-                        ? 'border-red-400 bg-red-50 text-red-700'
+                        ? 'border-red-400 dark:border-red-600 bg-red-50 dark:bg-red-950 text-red-700 dark:text-red-300'
                         : isSelected
-                          ? 'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-300'
-                          : 'border-slate-200 bg-white shadow-sm hover:border-indigo-300'
+                          ? 'border-indigo-500 dark:border-indigo-400 bg-indigo-50 dark:bg-indigo-950 ring-2 ring-indigo-300 dark:ring-indigo-700'
+                          : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm hover:border-indigo-300 dark:hover:border-indigo-600'
                   }`}
                 >
                   {tile.text}

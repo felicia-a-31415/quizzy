@@ -43,24 +43,24 @@ export default function Review() {
 
       {card ? (
         <div className="space-y-4">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             {index + 1} / {queue!.length} · {setTitle(card.setId)} · box {card.box}
           </p>
-          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center">
             <p className="text-xl font-medium">{card.term}</p>
-            {revealed && <p className="mt-4 text-lg text-indigo-700">{card.definition}</p>}
+            {revealed && <p className="mt-4 text-lg text-indigo-700 dark:text-indigo-300">{card.definition}</p>}
           </div>
           {revealed ? (
             <div className="flex justify-center gap-3">
               <button
                 onClick={() => grade(false)}
-                className="rounded-lg border border-red-300 bg-red-50 px-5 py-2.5 font-semibold text-red-700 hover:bg-red-100"
+                className="rounded-lg border border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-950 px-5 py-2.5 font-semibold text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900"
               >
                 Missed it
               </button>
               <button
                 onClick={() => grade(true)}
-                className="rounded-lg border border-emerald-300 bg-emerald-50 px-5 py-2.5 font-semibold text-emerald-700 hover:bg-emerald-100"
+                className="rounded-lg border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950 px-5 py-2.5 font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900"
               >
                 Knew it
               </button>
@@ -77,8 +77,8 @@ export default function Review() {
           )}
         </div>
       ) : queue !== null ? (
-        <div className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50 p-6">
-          <p className="text-lg font-semibold text-emerald-800">
+        <div className="space-y-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950 p-6">
+          <p className="text-lg font-semibold text-emerald-800 dark:text-emerald-200">
             Review done — {doneCount} card{doneCount === 1 ? '' : 's'} reviewed. 🎉
           </p>
           <Link to="/" className="text-sm font-medium text-indigo-600">
@@ -86,19 +86,19 @@ export default function Review() {
           </Link>
         </div>
       ) : due.length === 0 ? (
-        <p className="text-slate-500">
+        <p className="text-slate-500 dark:text-slate-400">
           Nothing due right now. Study a set in Learn or Test mode and cards will get scheduled
           here.
         </p>
       ) : (
         <div className="space-y-4">
-          <p className="text-slate-600">
+          <p className="text-slate-600 dark:text-slate-400">
             <strong>{due.length}</strong> card{due.length === 1 ? '' : 's'} due, weakest first:
           </p>
-          <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+          <ul className="divide-y divide-slate-100 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
             {due.slice(0, 20).map((c) => (
               <li key={c.id} className="flex items-center gap-3 p-3 text-sm">
-                <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-500">box {c.box}</span>
+                <span className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-xs text-slate-500 dark:text-slate-400">box {c.box}</span>
                 <span className="font-medium">{c.term}</span>
                 <span className="ml-auto text-xs text-slate-400">{setTitle(c.setId)}</span>
               </li>

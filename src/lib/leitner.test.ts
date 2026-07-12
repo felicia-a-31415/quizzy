@@ -31,10 +31,10 @@ describe('applyAnswer', () => {
     expect(applyAnswer(card({ box: 5 }), true, NOW).box).toBe(5)
   })
 
-  it('incorrect steps the box down one and comes due in 1 day', () => {
+  it('incorrect steps the box down one and is due again immediately', () => {
     const u = applyAnswer(card({ box: 3 }), false, NOW)
     expect(u.box).toBe(2)
-    expect(u.dueAt).toBe(NOW + DAY_MS)
+    expect(u.dueAt).toBe(NOW)
     expect(u.lastResult).toBe('incorrect')
   })
 

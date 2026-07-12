@@ -2,22 +2,30 @@ import type { Card, StudySet } from '../types'
 
 export type ParsedPair = { term: string; definition: string }
 
-/** Parse Quizlet-style bulk paste: one `term<TAB>definition` per line. */
-export function parseTabSeparated(text: string): ParsedPair[] {
+/**
+ * Parse bulk paste: one card per line, `term<TAB>definition` or
+ * `term : definition`. A tab always wins so definitions may contain colons;
+ * for colon lines the first `:` splits, so terms may not contain one.
+ */
+export function parseBulk(text: string): ParsedPair[] {
   return text
     .split('\n')
     .map((line) => line.trim())
     .filter((line) => line.length > 0)
     .map((line) => {
       const tab = line.indexOf('\t')
-      if (tab === -1) return null
-      const term = line.slice(0, tab).trim()
-      const definition = line.slice(tab + 1).trim()
+      const split = tab !== -1 ? tab : line.indexOf(':')
+      if (split === -1) return null
+      const term = line.slice(0, split).trim()
+      const definition = line.slice(split + 1).trim()
       if (!term || !definition) return null
       return { term, definition }
     })
     .filter((p): p is ParsedPair => p !== null)
 }
+
+/** @deprecated kept as an alias; use parseBulk */
+export const parseTabSeparated = parseBulk
 
 export type SetExport = {
   version: 1

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseTabSeparated, exportSet, validateSetExport } from './importExport'
+import { parseBulk as parseTabSeparated, exportSet, validateSetExport } from './importExport'
 import type { Card, StudySet } from '../types'
 
 describe('parseTabSeparated', () => {
@@ -21,6 +21,18 @@ describe('parseTabSeparated', () => {
 
   it('keeps extra tabs inside the definition', () => {
     expect(parseTabSeparated('a\tx\ty')).toEqual([{ term: 'a', definition: 'x\ty' }])
+  })
+
+  it('parses colon-delimited lines', () => {
+    expect(parseTabSeparated('hola : hello\nadiós: goodbye')).toEqual([
+      { term: 'hola', definition: 'hello' },
+      { term: 'adiós', definition: 'goodbye' },
+    ])
+  })
+
+  it('tab beats colon, and only the first colon splits', () => {
+    expect(parseTabSeparated('time\t12:30')).toEqual([{ term: 'time', definition: '12:30' }])
+    expect(parseTabSeparated('ratio : 1:2')).toEqual([{ term: 'ratio', definition: '1:2' }])
   })
 
   it('parses 30 lines into 30 pairs', () => {

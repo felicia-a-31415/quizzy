@@ -22,3 +22,13 @@ export type MatchScore = {
   setId: string
   bestMs: number
 }
+
+/** Locally persisted Google profile; singleton row keyed by id = 'me'. */
+export type UserProfile = {
+  id: 'me'
+  sub: string // Google account id the local data is bound to
+  name: string
+  email: string
+  picture?: string
+  signedInAt: number
+}

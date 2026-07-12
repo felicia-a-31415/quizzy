@@ -50,7 +50,7 @@ export default function Flashcards({ cards }: { cards: Card[] }) {
 
   if (deck.length === 0) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-sm text-slate-500 dark:text-slate-400">
         {starredOnly ? 'No starred cards.' : 'No cards.'}{' '}
         {starredOnly && (
           <button onClick={() => setStarredOnly(false)} className="font-medium text-indigo-600">
@@ -72,7 +72,7 @@ export default function Flashcards({ cards }: { cards: Card[] }) {
             setIndex(0)
             setFlipped(false)
           }}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium hover:bg-slate-100"
+          className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 font-medium hover:bg-slate-100 dark:hover:bg-slate-800"
         >
           Shuffle
         </button>
@@ -83,7 +83,7 @@ export default function Flashcards({ cards }: { cards: Card[] }) {
               setIndex(0)
               setFlipped(false)
             }}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium hover:bg-slate-100"
+            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 font-medium hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             Original order
           </button>
@@ -93,11 +93,11 @@ export default function Flashcards({ cards }: { cards: Card[] }) {
             setFront((s) => (s === 'term' ? 'definition' : 'term'))
             setFlipped(false)
           }}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium hover:bg-slate-100"
+          className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 font-medium hover:bg-slate-100 dark:hover:bg-slate-800"
         >
           Front: {front}
         </button>
-        <label className="flex items-center gap-1.5 font-medium text-slate-600">
+        <label className="flex items-center gap-1.5 font-medium text-slate-600 dark:text-slate-400">
           <input
             type="checkbox"
             checked={starredOnly}
@@ -109,18 +109,18 @@ export default function Flashcards({ cards }: { cards: Card[] }) {
           />
           ★ starred only
         </label>
-        <span className="ml-auto text-slate-500">
+        <span className="ml-auto text-slate-500 dark:text-slate-400">
           {index + 1} / {deck.length}
         </span>
       </div>
 
       <div className="flip-card h-64 select-none" onClick={() => setFlipped((f) => !f)}>
         <div className={`flip-card-inner relative h-full w-full ${flipped ? 'flipped' : ''}`}>
-          <div className="flip-face absolute inset-0 flex items-center justify-center rounded-2xl border border-slate-200 bg-white p-8 text-center text-xl font-medium shadow-sm">
+          <div className="flip-face absolute inset-0 flex items-center justify-center rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center text-xl font-medium shadow-sm">
             {card[front]}
             {card.starred && <span className="absolute right-4 top-3 text-amber-400">★</span>}
           </div>
-          <div className="flip-face flip-back absolute inset-0 flex items-center justify-center rounded-2xl border border-indigo-200 bg-indigo-50 p-8 text-center text-xl font-medium shadow-sm">
+          <div className="flip-face flip-back absolute inset-0 flex items-center justify-center rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950 p-8 text-center text-xl font-medium shadow-sm">
             {card[back]}
             {card.starred && <span className="absolute right-4 top-3 text-amber-400">★</span>}
           </div>
@@ -134,13 +134,13 @@ export default function Flashcards({ cards }: { cards: Card[] }) {
             setFlipped(false)
           }}
           disabled={index === 0}
-          className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100 disabled:opacity-40"
+          className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40"
         >
           ← Prev
         </button>
         <button
           onClick={() => db.cards.update(card.id, { starred: !card.starred })}
-          className={`rounded-lg border px-4 py-2 text-sm font-medium ${card.starred ? 'border-amber-300 bg-amber-50 text-amber-700' : 'border-slate-300 bg-white hover:bg-slate-100'}`}
+          className={`rounded-lg border px-4 py-2 text-sm font-medium ${card.starred ? 'border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300' : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
         >
           ★ Star
         </button>
@@ -150,7 +150,7 @@ export default function Flashcards({ cards }: { cards: Card[] }) {
             setFlipped(false)
           }}
           disabled={index === deck.length - 1}
-          className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100 disabled:opacity-40"
+          className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40"
         >
           Next →
         </button>
