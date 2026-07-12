@@ -22,8 +22,26 @@ Build log for the offline flashcard app (see PRD). Updated after each milestone.
 - Always use absolute paths (or re-`cd` to repo root) in shell commands — cwd persists between commands.
 - Vitest config inside `vite.config.ts` needs `/// <reference types="vitest/config" />`.
 
-## M1 — Set & card CRUD + import/export — pending
-## M2 — Flashcards — pending
+## M1 — Set & card CRUD + import/export ✅ (2026-07-12)
+
+**Passed:**
+- Home: create/import sets, live set list ordered by `updatedAt`, mastery meter, due-count banner. SetDetail: add/edit/delete/star cards, rename/delete set (cascade delete of cards + match scores in one Dexie transaction), bulk tab-paste import with live count preview, JSON export (Blob download) / import with validation.
+- Pure logic split into `src/lib` (`importExport.ts`, `repo.ts`, `leitner.ts`, `shuffle.ts`) so it's unit-testable without a DOM/IndexedDB: 14 Vitest tests green (parser edge cases: blank lines, tab-less lines, extra tabs kept in definition, 30-line paste → 30 pairs; JSON round-trip preserves mastery state; validation rejects malformed payloads with readable errors).
+- Leitner core (`applyAnswer`, `dueCards`, `masteryPercent`) written and tested early since Home's mastery meter needs it — M6 will only need persistence wiring.
+
+**Failed:** nothing.
+
+**Rules worth remembering:**
+- Export includes `box`/`dueAt`/`seenCount` so a JSON backup round-trip preserves study progress, not just content (PRD criterion 2 says "identical set restored").
+- `useLiveQuery` returns `undefined` while loading — distinguish `undefined` (loading) from `null`/missing (not found) before rendering "not found".
+
+## M2 — Flashcards ✅ (2026-07-12)
+
+**Passed:**
+- 3D flip animation (CSS `preserve-3d`), click or space/↑/↓ to flip, ←/→ navigate, S toggles star, shuffle (Fisher–Yates) with "original order" restore, front-side toggle (term/definition), starred-only filter.
+- Keyboard handler ignores events originating in inputs/textareas so typing in card-edit forms doesn't flip the deck.
+
+**Failed:** nothing.
 ## M3 — Match — pending
 ## M4 — Test — pending
 ## M5 — Learn — pending
