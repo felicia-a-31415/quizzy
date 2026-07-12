@@ -42,8 +42,60 @@ Build log for the offline flashcard app (see PRD). Updated after each milestone.
 - Keyboard handler ignores events originating in inputs/textareas so typing in card-edit forms doesn't flip the deck.
 
 **Failed:** nothing.
-## M3 — Match — pending
-## M4 — Test — pending
-## M5 — Learn — pending
-## M6 — Cross-session mastery + review — pending
-## M7 — Offline hardening + PWA — pending
+## M3 — Match ✅ (2026-07-12)
+
+**Passed:**
+- 6-pair (12-tile) scrambled grid, click-to-pair, 100ms timer, wrong-pair flash, best time persisted in `matchScores` (only overwritten when faster). Verified end-to-end via Playwright: first run records best, deliberately slower second run does not overwrite it.
+
+**Failed / gotchas:**
+- E2E first showed "New best" badge missing — turned out to be a script race (badge renders after an async IndexedDB write), not an app bug. Rule: **after any click that triggers a Dexie write, `waitForSelector` on the expected text before asserting.**
+
+## M4 — Test ✅ (2026-07-12)
+
+**Passed:**
+- Quiz generator: configurable count + types (written/MC/TF/matching), cards drawn without repeats, MC distractors are real other-card definitions and never duplicate the correct answer (property-tested over 20 seeds), false TF statements use real other-card definitions, 1-card sets fall back to written-only. Grading is case/whitespace-insensitive for written; unanswered = incorrect. 8 Vitest tests green with a seeded LCG for determinism.
+- E2E: generated a 10-question all-written test, answered a known 7-right/3-wrong mix → UI reported exactly `Score: 7 / 10 (70%)`.
+- Test results persist Leitner state (correct → box+1, wrong → box−1 floor 0, both reschedule `dueAt`).
+
+**Failed:** nothing in-app.
+
+**Rules worth remembering:**
+- Inject `rand` into generation logic — property tests over many seeds caught nothing this time but make the distractor guarantees actually testable.
+
+## M5 — Learn ✅ (2026-07-12)
+
+**Passed:**
+- Session engine (`src/lib/learn.ts`, pure reducer, 9 tests): active bucket of 7 feeding from not-learned; mastered = 2 corrects (Quizlet classic); wrong resets in-session progress; question kind escalates MC/TF → written; weakest-first pick that never repeats the same term twice in a row when alternatives exist; progress bar = corrects achieved / required; `isDone` only when every term mastered.
+- E2E through the real UI: sabotaged "charlie" 3 times — it was asked 5×, every other term 2×, and the session refused to end until charlie was answered correctly twice (PRD criterion 4 verified at the surface).
+- Leitner persistence at session end: a card mastered with zero wrongs counts correct for the day, otherwise incorrect.
+
+**Failed:** nothing.
+
+## M6 — Cross-session mastery + review ✅ (2026-07-12)
+
+**Passed:**
+- `/review`: due queue across all sets (`dueAt <= now`), sorted weakest-box-first then earliest-due; reveal + self-grade flow persists via the same `applyAnswer`; home shows per-set mastery meter (box ≥ 4) and a due-count banner.
+- E2E: after the 10-card test, exactly 20 of 30 cards remained due (all touched cards scheduled ≥ +1 day); with `Date.now()` shifted +2 days in a fresh page, all 30 due, first row `box 0` (weakest first); grading advanced the queue.
+
+**Failed / gotchas:**
+- My E2E expectation of "23 due" was wrong — **wrong answers also schedule `dueAt = now + 1 day`** (per PRD), so all 10 tested cards left the queue. The app was right; the assertion was fixed.
+
+## M7 — Offline hardening + PWA ✅ (2026-07-12)
+
+**Passed (all via Playwright against the production `vite preview` build):**
+- Service worker active; manifest present (name, 3 icons incl. maskable, standalone).
+- With `context.setOffline(true)`: hard reload serves app + data, creating a card works offline and survives another offline reload, zero non-local network requests during the whole offline session.
+- Export/import round-trip: exported JSON (31 cards incl. `box`/`dueAt`), deleted the set, re-imported the file → identical set restored.
+- **22/22 end-to-end checks green** (17 core + 5 Learn/Match), on top of 31 Vitest unit tests.
+
+**Rules worth remembering:**
+- The SW only exists in the production build — verify offline behavior against `vite preview`, never `vite dev`.
+- `sips -s format png icon.svg --out x.png -z N N` is a zero-dependency way to make PWA PNG icons on macOS.
+
+## Final status vs success criteria
+
+1. **Persistence across reload** ✅ (edits + offline-created cards survive hard reloads)
+2. **Import round-trip** ✅ (30 tab lines → 30 cards; JSON export → delete → import restores)
+3. **Test grades correctly + scheduling fires** ✅ (7/10 hand-count match; +2 days → correct due set, weakest-first)
+
+Also verified from the PRD's wider list: true offline (1), Learn adapts (4), Match best time (6), installable-shape PWA (8), zero network calls (9).

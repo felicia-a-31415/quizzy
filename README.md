@@ -1,64 +1,58 @@
 # Quizzy
 
-A quiz app built with React and Vite.
+An offline-first flashcard study app — the core Quizlet loop (Flashcards, Learn, Test,
+Match, spaced review) rebuilt as a single-user, no-account PWA. Everything works with
+the network unplugged after first load; all data lives on-device in IndexedDB.
 
-## Getting Started
+## Features
 
-### Prerequisites
+- **Sets & cards** — create/rename/delete sets; add/edit/delete/star cards; bulk paste
+  import (`term<TAB>definition`, one per line); JSON export/import that preserves study
+  progress.
+- **Flashcards** — flip animation, shuffle, front-side toggle, starred-only filter, full
+  keyboard nav (←/→ navigate, space flips, S stars).
+- **Learn** — adaptive session: multiple choice / true-false first, escalating to written;
+  each term must be answered correctly twice; misses reset it and resurface it more often.
+- **Test** — auto-generated graded quiz (written, multiple choice, true/false, matching)
+  with configurable length and types; distractors are real other-card answers.
+- **Match** — timed pairing grid with a persisted best time per set.
+- **Cross-session mastery** — Leitner scheduling (correct → box up, intervals 1/1/3/7/16/35
+  days; wrong → box down, due tomorrow). `/review` shows everything due, weakest first;
+  each set shows a mastery meter.
+- **PWA** — installable, service-worker precached, zero network dependency after load.
 
-- [Node.js](https://nodejs.org/) 20.19+ or 22.12+
-- npm
-
-### Installation
+## Getting started
 
 ```bash
 npm install
+npm run dev        # dev server (no service worker)
+npm run build      # typecheck + production build
+npm run preview    # serve the build — use this to exercise offline/PWA behavior
+npm test           # Vitest unit tests for scheduling/grading/session logic
 ```
 
-### Development
+## Tech stack
 
-Start the dev server with hot module replacement:
+- React 19 + TypeScript + Vite
+- Tailwind CSS v4
+- Dexie.js over IndexedDB (`dexie-react-hooks` for live queries)
+- React Router · vite-plugin-pwa (Workbox) · Vitest
 
-```bash
-npm run dev
-```
-
-The app runs at [http://localhost:5173](http://localhost:5173) by default.
-
-### Building
-
-Create a production build in `dist/`:
-
-```bash
-npm run build
-```
-
-Preview the production build locally:
-
-```bash
-npm run preview
-```
-
-### Linting
-
-```bash
-npm run lint
-```
-
-## Tech Stack
-
-- [React 19](https://react.dev/)
-- [Vite](https://vite.dev/) with [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react)
-- [Oxlint](https://oxc.rs/docs/guide/usage/linter.html) for linting
-
-## Project Structure
+## Project structure
 
 ```
-├── index.html          # Entry HTML file
-├── public/             # Static assets served as-is
-├── src/
-│   ├── main.jsx        # Application entry point
-│   ├── App.jsx         # Root component
-│   └── assets/         # Bundled assets
-└── vite.config.js      # Vite configuration
+src/
+├── db.ts               # Dexie schema (sets, cards, matchScores)
+├── types.ts            # Card / StudySet / MatchScore
+├── lib/                # pure, unit-tested logic
+│   ├── leitner.ts      #   spaced-repetition scheduling + due queue + mastery
+│   ├── learn.ts        #   adaptive Learn session engine (bucket model)
+│   ├── quiz.ts         #   test generation + grading
+│   ├── importExport.ts #   tab-paste parser, JSON export/validate
+│   ├── repo.ts         #   Dexie write operations
+│   └── shuffle.ts      #   Fisher–Yates + sample
+├── pages/              # Home, SetDetail, Learn, TestMode, Match, Review
+└── components/         # Flashcards
 ```
+
+See `PRD.md`-driven build log in [STATE.md](STATE.md).
