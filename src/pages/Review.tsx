@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db'
 import { applyAnswer, dueCards } from '../lib/leitner'
+import RichText from '../components/RichText'
 import type { Card } from '../types'
 
 export default function Review() {
@@ -47,8 +48,12 @@ export default function Review() {
             {index + 1} / {queue!.length} · {setTitle(card.setId)} · box {card.box}
           </p>
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center">
-            <p className="text-xl font-medium">{card.term}</p>
-            {revealed && <p className="mt-4 text-lg text-indigo-700 dark:text-indigo-300">{card.definition}</p>}
+            <p className="text-xl font-medium"><RichText text={card.term} /></p>
+            {revealed && (
+              <p className="mt-4 text-lg text-indigo-700 dark:text-indigo-300">
+                <RichText text={card.definition} />
+              </p>
+            )}
           </div>
           {revealed ? (
             <div className="flex justify-center gap-3">
@@ -99,7 +104,7 @@ export default function Review() {
             {due.slice(0, 20).map((c) => (
               <li key={c.id} className="flex items-center gap-3 p-3 text-sm">
                 <span className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-xs text-slate-500 dark:text-slate-400">box {c.box}</span>
-                <span className="font-medium">{c.term}</span>
+                <span className="font-medium"><RichText text={c.term} /></span>
                 <span className="ml-auto text-xs text-slate-400">{setTitle(c.setId)}</span>
               </li>
             ))}

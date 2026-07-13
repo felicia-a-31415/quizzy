@@ -30,9 +30,10 @@ export const parseTabSeparated = parseBulk
 export type SetExport = {
   version: 1
   title: string
+  description?: string
   cards: Array<
     Pick<Card, 'term' | 'definition' | 'starred'> &
-      Partial<Pick<Card, 'box' | 'dueAt' | 'seenCount' | 'lastResult'>>
+      Partial<Pick<Card, 'image' | 'box' | 'dueAt' | 'seenCount' | 'lastResult'>>
   >
 }
 
@@ -40,9 +41,11 @@ export function exportSet(set: StudySet, cards: Card[]): SetExport {
   return {
     version: 1,
     title: set.title,
+    ...(set.description ? { description: set.description } : {}),
     cards: cards.map((c) => ({
       term: c.term,
       definition: c.definition,
+      ...(c.image ? { image: c.image } : {}),
       starred: c.starred,
       box: c.box,
       dueAt: c.dueAt,

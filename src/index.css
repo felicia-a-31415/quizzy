@@ -4,10 +4,25 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* elegant serif reading stack as the app-wide default */
+  /* clean sans-serif stack as the app-wide default */
   --font-sans:
-    'Iowan Old Style', 'Palatino Linotype', Palatino, Charter, 'Charter BT', Georgia, Cambria,
-    'Times New Roman', serif;
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+}
+
+/* rich-text highlight — readable on both light and dark surfaces */
+mark {
+  background-color: #fde047;
+  color: #1e293b;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+/* placeholder for the contenteditable term/definition fields */
+.rich-field:empty::before {
+  content: attr(data-placeholder);
+  color: #94a3b8;
+  pointer-events: none;
 }
 
 .flip-card {

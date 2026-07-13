@@ -21,7 +21,7 @@ the network unplugged after first load; all data lives on-device in IndexedDB.
   days; wrong → box down and due again immediately). `/review` shows everything due, weakest
   first; each set shows a mastery meter.
 - **PWA** — installable, service-worker precached, zero network dependency after load.
-- **Dark mode by default** — high-contrast inverted palette, serif reading typography, and a
+- **Dark mode by default** — high-contrast inverted palette, clean sans-serif typography, and a
   header toggle persisted locally (overrides system preference).
 - **Optional Google sign-in** — set `VITE_GOOGLE_CLIENT_ID` (see `.env.example`) to show a
   sign-in button; the profile is stored in IndexedDB so it survives offline restarts, and the

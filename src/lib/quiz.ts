@@ -1,4 +1,5 @@
 import { sample, shuffle } from './shuffle'
+import { stripRich } from './richtext'
 import type { Card } from '../types'
 
 export type WrittenQuestion = {
@@ -118,7 +119,8 @@ export type Answers = {
 export const emptyAnswers = (): Answers => ({ written: {}, mc: {}, tf: {}, matching: {} })
 
 export function normalize(s: string): string {
-  return s.trim().toLowerCase().replace(/\s+/g, ' ')
+  // strip stored rich-text tags so typed answers grade against plain text
+  return stripRich(s).trim().toLowerCase().replace(/\s+/g, ' ')
 }
 
 export type GradedItem = {

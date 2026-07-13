@@ -5,6 +5,7 @@ import { db } from '../db'
 import { addCards, deleteSet, makeCard, renameSet, touchSet } from '../lib/repo'
 import { exportSet, parseTabSeparated } from '../lib/importExport'
 import Flashcards from '../components/Flashcards'
+import RichText from '../components/RichText'
 import type { Card } from '../types'
 
 export default function SetDetail() {
@@ -102,6 +103,10 @@ export default function SetDetail() {
           </button>
         </div>
       </div>
+
+      {set.description && (
+        <p className="text-sm text-slate-500 dark:text-slate-400">{set.description}</p>
+      )}
 
       <div className="flex flex-wrap gap-2">
         <button
@@ -217,8 +222,13 @@ function CardRow({ card }: { card: Card }) {
         </form>
       ) : (
         <>
-          <span className="flex-1 text-sm font-medium">{card.term}</span>
-          <span className="flex-1 text-sm text-slate-600 dark:text-slate-400">{card.definition}</span>
+          <span className="flex-1 text-sm font-medium"><RichText text={card.term} /></span>
+          <span className="flex-1 text-sm text-slate-600 dark:text-slate-400">
+            <RichText text={card.definition} />
+            {card.image && (
+              <img src={card.image} alt="" className="mt-1 h-10 w-14 rounded border border-slate-200 object-cover dark:border-slate-700" />
+            )}
+          </span>
           <span className="hidden text-xs text-slate-400 sm:inline" title="Leitner box">
             box {card.box}
           </span>

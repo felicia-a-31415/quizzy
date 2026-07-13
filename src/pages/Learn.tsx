@@ -14,6 +14,7 @@ import {
 } from '../lib/learn'
 import { normalize } from '../lib/quiz'
 import { sample, shuffle } from '../lib/shuffle'
+import RichText from '../components/RichText'
 import type { Card } from '../types'
 
 type UiQuestion =
@@ -160,7 +161,7 @@ export default function Learn() {
               </p>
               {!feedback.correct && (
                 <p className="text-sm text-slate-700 dark:text-slate-300">
-                  Correct answer: <strong>{feedback.expected}</strong>
+                  Correct answer: <strong><RichText text={feedback.expected} /></strong>
                 </p>
               )}
               <button
@@ -175,7 +176,7 @@ export default function Learn() {
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
               {question.kind === 'mc' && (
                 <>
-                  <p className="mb-4 text-lg font-medium">{question.card.term}</p>
+                  <p className="mb-4 text-lg font-medium"><RichText text={question.card.term} /></p>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {question.options.map((opt) => (
                       <button
@@ -183,7 +184,7 @@ export default function Learn() {
                         onClick={() => answer(opt === question.card.definition, question.card.definition)}
                         className="rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-3 text-left text-sm hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-950"
                       >
-                        {opt}
+                        <RichText text={opt} />
                       </button>
                     ))}
                   </div>
@@ -192,7 +193,7 @@ export default function Learn() {
               {question.kind === 'tf' && (
                 <>
                   <p className="mb-4 text-lg font-medium">
-                    {question.card.term} = <em>{question.shown}</em>
+                    <RichText text={question.card.term} /> = <em><RichText text={question.shown} /></em>
                   </p>
                   <div className="flex gap-2">
                     {[true, false].map((v) => (
@@ -214,7 +215,7 @@ export default function Learn() {
                     answer(normalize(typed) === normalize(question.card.definition), question.card.definition)
                   }}
                 >
-                  <p className="mb-4 text-lg font-medium">{question.card.term}</p>
+                  <p className="mb-4 text-lg font-medium"><RichText text={question.card.term} /></p>
                   <div className="flex gap-2">
                     <input
                       value={typed}

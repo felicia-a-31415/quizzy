@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db'
 import { sample, shuffle } from '../lib/shuffle'
+import RichText from '../components/RichText'
 import type { Card } from '../types'
 
 type Tile = { key: string; cardId: string; side: 'term' | 'definition'; text: string }
@@ -160,7 +161,8 @@ export default function Match() {
                           : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm hover:border-indigo-300 dark:hover:border-indigo-600'
                   }`}
                 >
-                  {tile.text}
+                  {/* hide via invisible so a <mark> background can't leak through the matched state */}
+                  <RichText text={tile.text} className={isMatched ? 'invisible' : undefined} />
                 </button>
               )
             })}

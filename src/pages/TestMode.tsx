@@ -12,6 +12,8 @@ import {
   type Question,
   type QuestionType,
 } from '../lib/quiz'
+import { stripRich } from '../lib/richtext'
+import RichText from '../components/RichText'
 
 const ALL_TYPES: Array<{ id: QuestionType; label: string }> = [
   { id: 'written', label: 'Written' },
@@ -115,10 +117,11 @@ export default function TestMode() {
               <li key={i} className="flex items-start gap-3 p-3 text-sm">
                 <span className={r.correct ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}>{r.correct ? '✓' : '✗'}</span>
                 <div>
-                  <p className="font-medium">{r.label}</p>
+                  <p className="font-medium"><RichText text={r.label} /></p>
                   {!r.correct && (
                     <p className="text-slate-500 dark:text-slate-400">
-                      you said <em>{r.given || '(blank)'}</em> — correct: <strong>{r.expected}</strong>
+                      you said <em>{r.given ? <RichText text={r.given} /> : '(blank)'}</em> — correct:{' '}
+                      <strong><RichText text={r.expected} /></strong>
                     </p>
                   )}
                 </div>
@@ -142,7 +145,7 @@ export default function TestMode() {
               {q.kind === 'written' && (
                 <>
                   <p className="mb-2 font-medium">
-                    {qi + 1}. Write the definition: <strong>{q.prompt}</strong>
+                    {qi + 1}. Write the definition: <strong><RichText text={q.prompt} /></strong>
                   </p>
                   <input
                     value={answers.written[q.cardId] ?? ''}
@@ -157,7 +160,7 @@ export default function TestMode() {
               {q.kind === 'mc' && (
                 <>
                   <p className="mb-2 font-medium">
-                    {qi + 1}. <strong>{q.prompt}</strong> means:
+                    {qi + 1}. <strong><RichText text={q.prompt} /></strong> means:
                   </p>
                   <div className="space-y-1">
                     {q.options.map((opt) => (
@@ -168,7 +171,7 @@ export default function TestMode() {
                           checked={answers.mc[q.cardId] === opt}
                           onChange={() => setAnswers((a) => ({ ...a, mc: { ...a.mc, [q.cardId]: opt } }))}
                         />
-                        {opt}
+                        <RichText text={opt} />
                       </label>
                     ))}
                   </div>
@@ -177,7 +180,7 @@ export default function TestMode() {
               {q.kind === 'tf' && (
                 <>
                   <p className="mb-2 font-medium">
-                    {qi + 1}. <strong>{q.prompt}</strong> = <em>{q.shown}</em>
+                    {qi + 1}. <strong><RichText text={q.prompt} /></strong> = <em><RichText text={q.shown} /></em>
                   </p>
                   <div className="flex gap-4 text-sm">
                     {[true, false].map((v) => (
@@ -200,7 +203,7 @@ export default function TestMode() {
                   <div className="space-y-2">
                     {q.pairs.map((p) => (
                       <div key={p.cardId} className="flex items-center gap-3 text-sm">
-                        <span className="w-40 font-medium">{p.term}</span>
+                        <span className="w-40 font-medium"><RichText text={p.term} /></span>
                         <select
                           value={answers.matching[p.cardId] ?? ''}
                           onChange={(e) =>
@@ -211,7 +214,7 @@ export default function TestMode() {
                           <option value="">— choose —</option>
                           {q.scrambledDefinitions.map((d) => (
                             <option key={d} value={d}>
-                              {d}
+                              {stripRich(d)}
                             </option>
                           ))}
                         </select>

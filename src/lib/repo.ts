@@ -2,12 +2,13 @@ import { db, newId } from '../db'
 import type { Card, StudySet } from '../types'
 import type { ParsedPair, SetExport } from './importExport'
 
-export function makeCard(setId: string, term: string, definition: string): Card {
+export function makeCard(setId: string, term: string, definition: string, image?: string): Card {
   return {
     id: newId(),
     setId,
     term,
     definition,
+    ...(image ? { image } : {}),
     starred: false,
     box: 0,
     dueAt: Date.now(),
@@ -15,9 +16,15 @@ export function makeCard(setId: string, term: string, definition: string): Card 
   }
 }
 
-export async function createSet(title: string): Promise<StudySet> {
+export async function createSet(title: string, description?: string): Promise<StudySet> {
   const now = Date.now()
-  const set: StudySet = { id: newId(), title, createdAt: now, updatedAt: now }
+  const set: StudySet = {
+    id: newId(),
+    title,
+    ...(description ? { description } : {}),
+    createdAt: now,
+    updatedAt: now,
+  }
   await db.sets.add(set)
   return set
 }
@@ -38,8 +45,11 @@ export async function deleteSet(id: string): Promise<void> {
   })
 }
 
-export async function addCards(setId: string, pairs: ParsedPair[]): Promise<number> {
-  const cards = pairs.map((p) => makeCard(setId, p.term, p.definition))
+export async function addCards(
+  setId: string,
+  pairs: Array<ParsedPair & { image?: string }>,
+): Promise<number> {
+  const cards = pairs.map((p) => makeCard(setId, p.term, p.definition, p.image))
   await db.transaction('rw', db.cards, db.sets, async () => {
     await db.cards.bulkAdd(cards)
     await touchSet(setId)
@@ -48,10 +58,10 @@ export async function addCards(setId: string, pairs: ParsedPair[]): Promise<numb
 }
 
 export async function importSet(data: SetExport): Promise<StudySet> {
-  const set = await createSet(data.title)
+  const set = await createSet(data.title, data.description)
   const now = Date.now()
   const cards: Card[] = data.cards.map((c) => ({
-    ...makeCard(set.id, c.term, c.definition),
+    ...makeCard(set.id, c.term, c.definition, c.image),
     starred: c.starred ?? false,
     box: c.box ?? 0,
     dueAt: c.dueAt ?? now,

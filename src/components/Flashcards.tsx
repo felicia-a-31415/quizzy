@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { db } from '../db'
 import { shuffle } from '../lib/shuffle'
+import RichText from './RichText'
 import type { Card } from '../types'
 
 type Side = 'term' | 'definition'
@@ -117,11 +118,11 @@ export default function Flashcards({ cards }: { cards: Card[] }) {
       <div className="flip-card h-64 select-none" onClick={() => setFlipped((f) => !f)}>
         <div className={`flip-card-inner relative h-full w-full ${flipped ? 'flipped' : ''}`}>
           <div className="flip-face absolute inset-0 flex items-center justify-center rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center text-xl font-medium shadow-sm">
-            {card[front]}
+            <RichText text={card[front]} />
             {card.starred && <span className="absolute right-4 top-3 text-amber-400">★</span>}
           </div>
           <div className="flip-face flip-back absolute inset-0 flex items-center justify-center rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950 p-8 text-center text-xl font-medium shadow-sm">
-            {card[back]}
+            <RichText text={card[back]} />
             {card.starred && <span className="absolute right-4 top-3 text-amber-400">★</span>}
           </div>
         </div>

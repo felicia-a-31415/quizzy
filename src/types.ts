@@ -1,8 +1,10 @@
 export type Card = {
   id: string
   setId: string
+  // term/definition may contain whitelisted inline HTML (see lib/richtext.ts)
   term: string
   definition: string
+  image?: string // data URL attached from the create-set editor
   starred: boolean
   // cross-session mastery state (Leitner)
   box: number // 0..5, 0 = new/unlearned
@@ -14,6 +16,7 @@ export type Card = {
 export type StudySet = {
   id: string
   title: string
+  description?: string
   createdAt: number
   updatedAt: number
 }
